@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mystery gift auction</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#b3132b">
+<meta property="og:title" content="Mystery gift auction">
+<meta property="og:description" content="Tap to join the room, grab your coins and start bidding.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Shrikhand&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--red:#b3132b;--deep:#7f0b1f;--pink:#ffdcd8;--ink:#2b0710;--gold:#ffc42e;--pine:#0c6a57;--mute:#7a4a52}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--red);color:#fff;font:16px/1.45 Figtree,system-ui,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+h1,h2,.big{font-family:Shrikhand,Georgia,serif;font-weight:400;line-height:1.05;margin:0}
+h3{margin:0 0 10px;font-size:18px;font-weight:800}
+p{margin:0}
+button,input,select{font:inherit;font-size:16px;min-height:48px;border-radius:12px;border:0}
+button{cursor:pointer;font-weight:800;padding:10px 16px;background:var(--gold);color:var(--ink);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:active{transform:translateY(2px)}
+button:disabled{background:#e9d3d0;color:#8d6a6f;cursor:default;transform:none}
+button.dim{background:var(--pink);color:var(--ink)}
+button.dark{background:var(--deep);color:#fff}
+button.link{background:none;color:inherit;text-decoration:underline;padding:8px;min-height:44px}
+:focus-visible{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 6px var(--ink)}
+input,select{width:100%;padding:10px 14px;background:#fff;color:var(--ink);border:2px solid #d9a9a6}
+label{display:block;font-weight:600;font-size:15px}
+label>input:not([type=checkbox]),label>select{margin-top:4px}
+label.ck{display:flex;gap:10px;align-items:center;min-height:44px}
+label.ck input{width:24px;height:24px;min-height:0;accent-color:var(--pine);flex:none}
+main{max-width:1000px;margin:auto;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.card{background:#fff;color:var(--ink);border-radius:18px;padding:18px}
+.stack{display:grid;gap:12px}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 0}
+.note{color:var(--mute);font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* gift */
+.gift{display:block;width:100%;margin:auto;overflow:visible}
+.gift .lid{transition:transform .6s cubic-bezier(.3,1.6,.5,1);transform-origin:200px 90px}
+.open .lid{transform:translate(70px,-46px) rotate(24deg)}
+.bump .gift{animation:bump .35s}
+@keyframes bump{30%{transform:rotate(-3deg) scale(1.03)}70%{transform:rotate(3deg)}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="gift" viewBox="0 0 320 210">
+<ellipse cx="160" cy="200" rx="132" ry="9" fill="#5d0615"/>
+<path d="M44 92h232v98a8 8 0 0 1-8 8H52a8 8 0 0 1-8-8z" fill="#0c6a57"/><path d="M44 92h232v16H44z" fill="#084c3e"/>
+<g fill="#138a71"><circle cx="78" cy="132" r="6"/><circle cx="108" cy="166" r="6"/><circle cx="74" cy="178" r="5"/><circle cx="214" cy="134" r="6"/><circle cx="248" cy="164" r="6"/><circle cx="212" cy="180" r="5"/></g>
+<path d="M142 92h36v106h-36z" fill="#ffc42e"/></symbol>
+<symbol id="lid" viewBox="0 0 320 210"><rect x="32" y="62" width="256" height="34" rx="7" fill="#0f7a64"/><path d="M142 62h36v34h-36z" fill="#ffd564"/>
+<path d="M160 62C128 62 84 52 88 26 92 2 136 14 160 60 184 14 228 2 232 26 236 52 192 62 160 62z" fill="#ffc42e"/><path d="M156 56C140 34 112 18 104 28 98 40 128 54 156 56zM164 56C180 34 208 18 216 28 222 40 192 54 164 56z" fill="#c98a00"/><circle cx="160" cy="58" r="13" fill="#ffd564"/></symbol></svg>
+
+<main>
+<!-- home -->
+<style>
+#home{display:grid;gap:18px;max-width:440px;margin:auto}
+#home h1{font-size:clamp(42px,13vw,58px);text-align:center;padding-top:8px}
+#home .gift{max-width:270px}
+#code{text-transform:uppercase;letter-spacing:.3em;font-weight:800;font-size:22px;text-align:center}
+.err{background:var(--ink);color:#fff;border-radius:12px;padding:10px 14px;font-weight:600}
+</style>
+<section id="home" hidden>
+ <h1>Mystery gift auction</h1>
+ <svg class="gift" viewBox="0 0 320 210" role="img" aria-label="A wrapped gift"><use href="#gift"/><use href="#lid" class="lid"/></svg>
+ <p id="homeErr" class="err" role="alert" hidden></p>
+ <form id="joinF" class="card stack">
+  <label>Room code<input id="code" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCDE"></label>
+  <label>Your name<input id="name" maxlength="16" autocomplete="given-name"></label>
+  <button id="joinB">Join the room</button>
+ </form>
+ <button id="hostOpen" class="dark">Host a new game</button>
+ <form id="hostF" class="card stack" hidden>
+  <h3>Host a new game</h3>
+  <label>Your name<input id="hname" maxlength="16" autocomplete="given-name"></label>
+  <label class="ck"><input type="checkbox" id="hplay" checked>I'm bidding too</label>
+  <div class="row"><label>Coins each<input id="hstart" type="number" inputmode="numeric" min="10" max="1000000" value="1000"></label>
+  <label>Countdown<select id="hsecs"><option value="10">10 seconds</option><option value="15" selected>15 seconds</option><option value="20">20 seconds</option><option value="30">30 seconds</option><option value="0">I'll call it</option></select></label></div>
+  <p class="note">The countdown restarts with every bid. When it runs out, the item sells.</p>
+  <button>Open the room</button>
+ </form>
+</section>
+
+<!-- room -->
+<style>
+#room{display:grid;gap:14px}
+.bar{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.bar button{min-height:44px;padding:6px 14px;letter-spacing:.12em}
+.wal{text-align:right;line-height:1.1}.wal b{font:400 30px/1 Shrikhand,Georgia,serif;display:block;font-variant-numeric:tabular-nums}
+.wal span{font-size:14px}
+#warn{background:var(--ink);padding:8px 14px;border-radius:12px;font-weight:600;font-size:15px}
+.cols{display:grid;gap:14px;align-items:start}
+@media(min-width:820px){.cols{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}}
+#stage{text-align:center;position:relative}
+#stage .gift{max-width:250px;margin-top:4px}
+#clue{font-size:clamp(25px,7.4vw,38px);overflow-wrap:anywhere}
+#lotn{font-weight:600;font-size:15px;color:var(--pink)}
+#inside{display:inline-block;background:#fff;color:var(--ink);font-weight:800;font-size:20px;border-radius:12px;padding:10px 18px;margin-top:8px;overflow-wrap:anywhere;animation:pop .5s}
+@keyframes pop{0%{transform:scale(.3)}70%{transform:scale(1.08)}}
+#price{background:var(--deep);border-radius:18px;padding:14px;margin-top:12px}
+#price b{font:400 48px/1 Shrikhand,Georgia,serif;display:block;font-variant-numeric:tabular-nums}
+#price p{font-weight:600;overflow-wrap:anywhere}
+#clock{height:12px;border-radius:9px;background:#5d0615;margin-top:12px;overflow:hidden}#clock i{display:block;height:100%;background:var(--gold);width:100%}
+#going{font-weight:800;margin-top:6px;min-height:24px}
+.conf{position:absolute;top:80px;left:50%;width:9px;height:14px;pointer-events:none;animation:fly 1.5s ease-out forwards}
+@keyframes fly{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
+</style>
+<section id="room" hidden>
+ <div class="bar"><button id="inv" class="dim" aria-label="Invite people">ABCDE</button><div class="wal" id="wal"><b id="wv">0</b><span>your coins</span></div></div>
+ <p id="warn" role="status" hidden></p>
+ <div class="cols">
+ <div class="stack">
+  <div id="stage">
+   <p id="lotn"></p>
+   <h2 id="clue"></h2>
+   <svg class="gift" viewBox="0 0 320 210" aria-hidden="true"><use href="#gift"/><use href="#lid" class="lid"/></svg>
+   <div id="inside" hidden></div>
+   <div id="price" hidden><p id="who"></p><b id="amt"></b><div id="clock"><i></i></div><p id="going" aria-live="polite"></p></div>
+  </div>
+
+  <style>
+  #q{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  #q button{font-size:20px;min-height:60px}
+  #bidF{display:flex;gap:10px}#bidF input{flex:1}#bidF button{flex:none}
+  #msg{font-weight:800;text-align:center;min-height:24px}
+  </style>
+  <div id="bid" class="stack" hidden>
+   <p id="msg" role="status"></p>
+   <div id="q"><button data-q="0"></button><button data-q="1"></button><button data-q="2"></button><button data-q="3"></button></div>
+   <form id="bidF"><input id="own" type="number" inputmode="numeric" min="1" placeholder="Your own amount" aria-label="Your own amount"><button class="dim">Bid</button><button type="button" id="all" class="dark">All in</button></form>
+  </div>
+
+  <div id="host" class="card stack" hidden>
+   <div id="hWait" class="stack">
+    <div id="hReveal" class="stack"><h3>What was inside?</h3><div class="row"><input id="what" maxlength="80" placeholder="e.g. a single sock" aria-label="What was inside"><button id="revB" class="dim" style="flex:none">Reveal</button></div></div>
+    <form id="lotF" class="stack"><h3>Next item</h3>
+     <label>Clue everyone sees<input id="lclue" maxlength="80" placeholder="e.g. Grandma would never"></label>
+     <label>What it really is (optional, hidden)<input id="lwhat" maxlength="80"></label>
+     <button id="goB">Start bidding</button>
+     <button type="button" id="saveB" class="dim">Save for later</button></form>
+    <div id="qlist" class="stack"></div>
+   </div>
+   <div id="hLive" class="stack"><h3>You're the auctioneer</h3>
+    <button id="sellB">Sell it now</button>
+    <div class="row"><button id="unB" class="dim">Undo last bid</button><button id="skB" class="dim">Pull item</button></div></div>
+   <div id="hMore" class="row"><button id="unsB" class="dim">Undo last sale</button><button id="endB" class="dim">End game</button></div>
+   <button id="againB">Play again, same people</button>
+   <button id="closeB" class="link">Close this room</button>
+  </div>
+ </div>
+
+ <style>
+ #ppl{list-style:none;margin:0;padding:0}
+ #ppl li{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:2px 12px;align-items:center;padding:10px 0;border-top:1px solid #f3d5d2}
+ #ppl li:first-child{border:0;padding-top:0}
+ .av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;grid-row:span 2}
+ .off .av{opacity:.35}
+ .nm{font-weight:800;overflow-wrap:anywhere}.w{font-weight:800;font-variant-numeric:tabular-nums}
+ .it{grid-column:2/4;font-size:14px;color:var(--mute);overflow-wrap:anywhere}
+ .lead{background:#fff1c9;box-shadow:0 0 0 8px #fff1c9;border-radius:4px}
+ #ppl button{min-height:44px;padding:4px 10px;font-size:14px;margin-left:8px}
+ #hist li{padding:8px 0;border-top:1px solid #f3d5d2;display:flex;justify-content:space-between;gap:12px;overflow-wrap:anywhere}
+ #hist{list-style:none;margin:0;padding:0}#hist b{white-space:nowrap;flex:none}#hist span{flex:1}
+ </style>
+ <div class="stack">
+  <div id="fin" class="card stack" hidden><h2 style="font-size:34px">Final results</h2><div id="aw" class="stack"></div><button id="copyB" class="dim">Copy results</button></div>
+  <div class="card"><h3 id="pplH">Who's here</h3><ul id="ppl"></ul></div>
+  <div class="card" id="histC" hidden><h3>Sold so far</h3><ul id="hist"></ul></div>
+  <button id="leave" class="link">Leave room</button>
+ </div>
+ </div>
+</section>
+</main>
+
+<style>
+dialog{border:0;border-radius:20px;padding:22px;width:min(400px,calc(100vw - 32px));color:var(--ink);text-align:center}
+dialog::backdrop{background:#2b0710cc}
+#qr{width:210px;height:210px;margin:auto}#qr svg{width:100%;height:100%}
+#dcode{font:400 46px/1 Shrikhand,Georgia,serif;letter-spacing:.1em}
+#lnk{font-size:14px;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
+</style>
+<dialog id="dInv"><div class="stack"><h3>Get everyone in</h3><div id="qr"></div><p id="dcode"></p><p id="lnk"></p><button id="shB">Share the link</button><button class="dim" data-x>Done</button></div></dialog>
+<dialog id="dP"><form method="dialog" class="stack"><h3 id="pN"></h3><label>Coins in wallet<input id="pW" type="number" inputmode="numeric" min="0"></label><button value="save">Save</button><button value="kick" class="dim">Remove from game</button><button value="no" class="link">Cancel</button></form></dialog>
+<dialog id="dC"><form method="dialog" class="stack"><h3 id="cT"></h3><button value="yes" id="cY"></button><button value="no" class="dim">Not yet</button></form></dialog>
+
+<script>
+{
+// ---------- small helpers
+const $=i=>document.getElementById(i), now=()=>Date.now(), fmt=n=>Number(n||0).toLocaleString('en-US');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const rid=()=>Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>b.toString(36).padStart(2,'0')).join('');
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}},del(k){try{localStorage.removeItem(k)}catch{}}};
+const put=(el,h)=>{if(el._h!==h){el._h=h;el.innerHTML=h}}, txt=(el,t)=>{if(el.textContent!==t)el.textContent=t};
+const clean=(s,n)=>String(s??'').replace(/\s+/g,' ').trim().slice(0,n);
+const COL=['#0c6a57','#b3132b','#7a3fa0','#1f5fbf','#b35400','#a3216b','#3d6b12','#4b4453','#00788a','#8a4b2a'];
+
+// ---------- relay: a tiny MQTT client. Every message goes through several free
+// public relays at once, so one being down doesn't stop the game.
+const RELAYS=window.__RELAYS||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
+const enc=new TextEncoder(),dec=new TextDecoder();
+const str=s=>{const b=enc.encode(s);return[b.length>>8,b.length&255,...b]};
+const pkt=(h,body)=>{let n=body.length,l=[];do{let d=n%128;n=n>>7;l.push(n?d|128:d)}while(n);return new Uint8Array([h,...l,...body])};
+class Relay{
+ constructor(url,base,topics,onmsg,onup){Object.assign(this,{url,base,topics,onmsg,onup,up:false,wait:800,last:0});this.open()}
+ open(){
+  if(this.dead)return;clearTimeout(this.rt);this.buf=new Uint8Array(0);this.up=false;this.t0=now();
+  let w;try{w=new WebSocket(this.url,'mqtt')}catch{return this.retry()}
+  this.ws=w;w.binaryType='arraybuffer';
+  w.onopen=()=>w.send(pkt(0x10,[...str('MQTT'),4,2,0,40,...str('mga'+rid())]));
+  w.onmessage=e=>{if(w===this.ws)this.feed(new Uint8Array(e.data))};
+  w.onclose=()=>{if(w===this.ws){this.up=false;net();this.retry()}};
+ }
+ retry(){if(this.dead)return;clearTimeout(this.rt);this.rt=setTimeout(()=>this.open(),this.wait);this.wait=Math.min(this.wait*1.7,12000)}
+ kick(){const w=this.ws;this.ws=null;this.up=false;try{w&&w.close()}catch{}this.wait=800;this.open()}
+ feed(d){
+  this.last=now();const b=new Uint8Array(this.buf.length+d.length);b.set(this.buf);b.set(d,this.buf.length);let p=0;
+  for(;;){let i=p+1,n=0,m=1,c;if(i>=b.length)break;do{if(i>=b.length){c=-1;break}c=b[i++];n+=(c&127)*m;m*=128}while(c&128);
+   if(c===-1||i+n>b.length)break;this.packet(b[p],b.subarray(i,i+n));p=i+n}
+  this.buf=b.slice(p)}
+ packet(h,b){const k=h>>4;
+  if(k===2){if(b[1]!==0)return this.ws.close();this.up=true;this.wait=800;
+   this.ws.send(pkt(0x82,[0,1,...this.topics.flatMap(t=>[...str(this.base+t),0])]));this.onup(this);net()}
+  else if(k===3){const n=b[0]<<8|b[1],t=dec.decode(b.subarray(2,2+n)),o=2+n+((h&6)?2:0);
+   const raw=dec.decode(b.subarray(o));if(!raw)return;let j;try{j=JSON.parse(raw)}catch{return}if(j&&typeof j==='object')this.onmsg(t.slice(this.base.length),j)}}
+ pub(t,o,keep){if(this.up&&this.ws.readyState===1)this.ws.send(pkt(0x30|(keep?1:0),[...str(this.base+t),...(o===null?[]:enc.encode(JSON.stringify(o)))]))}
+ beat(){if(this.up){if(now()-this.last>32000)return this.kick();if(now()-(this.pg||0)>12000&&this.ws.readyState===1){this.pg=now();this.ws.send(new Uint8Array([0xC0,0]))}}
+  else if(this.ws&&this.ws.readyState===0&&now()-this.t0>12000)this.kick()}
+ stop(){this.dead=true;clearTimeout(this.rt);try{this.ws&&this.ws.close()}catch{}}
+}
+let links=[],seen=new Set();
+const send=(t,o,keep)=>{if(o)o.m=rid();links.forEach(l=>l.pub(t,o,keep))};
+const connect=(code,topics,onmsg,onup)=>{links.forEach(l=>l.stop());seen.clear();
+ links=RELAYS.map(u=>new Relay(u,'mystery-gift-auction/1/'+code+'/',topics,(t,o)=>{if(o.m){if(seen.has(o.m))return;seen.add(o.m);if(seen.size>800)seen=new Set([...seen].slice(-300))}onmsg(t,o)},onup))};
+
+// ---------- who am I
+let me=store.get('mga-me')||{};if(!me.id)me.id=rid();const saveMe=()=>store.set('mga-me',me);saveMe();
+let G=null;   // the full game, only on the host's phone
+let S=null;   // what everyone sees
+let mode='home',room='',joined=false,heard=0,began=0,ends=0,pend=0,pendAmt=0;
+
+// ---------- host: the one true copy of the game
+const P=id=>G.players.find(p=>p.id===id), last=()=>G.lot&&G.lot.bids[G.lot.bids.length-1], act=()=>G.players.filter(p=>!p.gone);
+const lastSeen={};
+const pubState=()=>({v:G.v,start:G.start,secs:G.secs,phase:G.phase,hostId:me.id,
+ lot:G.lot&&{n:G.lot.n,clue:G.lot.clue,count:G.lot.bids.length,bids:G.lot.bids.slice(-4),what:G.lot.shown||''},
+ left:G.phase==='live'&&G.endAt?Math.max(0,G.endAt-now()):0,
+ players:G.players.map(p=>({id:p.id,n:p.n,w:p.w,c:p.c,gone:p.gone?1:0,on:p.id===me.id||now()-(lastSeen[p.id]||0)<24000?1:0})),hist:G.hist});
+const push=()=>{G.v=Math.max((G.v||0)+1,now());store.set('mga-host',G);const s=pubState();send('s',s,true);take(s)};
+const no=(id,msg)=>{if(id===me.id)say(msg);else send('r',{to:id,msg})};
+const addPlayer=(id,n)=>{G.players.push({id,n,w:G.start,c:G.players.length%COL.length})};
+const hostGot=a=>{
+ if(typeof a.id!=='string'||a.id.length>40)return;const p=P(a.id);
+ if(a.t==='hi'){if(p&&!p.gone){const was=now()-(lastSeen[a.id]||0)<24000;lastSeen[a.id]=now();if(!was)push()}return}
+ if(a.t==='join'){const n=clean(a.n,16)||'Guest';
+  const twin=act().find(x=>x.id!==a.id&&x.n.toLowerCase()===n.toLowerCase());
+  if(twin){if(twin.id===me.id||now()-(lastSeen[twin.id]||0)<24000)return send('r',{to:a.id,taken:1,msg:'Someone here is already called '+n+'. Pick another name.'});
+   // same person on a new browser: hand their wallet over
+   if(!p){const o=twin.id;twin.id=a.id;G.hist.forEach(h=>{if(h.by===o)h.by=a.id});if(G.lot)G.lot.bids.forEach(b=>{if(b.by===o)b.by=a.id});lastSeen[a.id]=now();return push()}}
+  lastSeen[a.id]=now();
+  if(p){p.gone=false;p.n=n}else{if(act().length>=40)return send('r',{to:a.id,taken:1,msg:'This room is full.'});addPlayer(a.id,n)}
+  return push()}
+ if(a.t==='bye'){lastSeen[a.id]=0;return push()}
+ if(a.t==='bid'){if(!p||p.gone)return;lastSeen[a.id]=now();const amt=a.amt,h=last();
+  if(G.phase!=='live'||!G.lot||a.lot!==G.lot.n||(G.endAt&&now()>G.endAt))return no(a.id,'Too late, bidding closed.');
+  if(!Number.isInteger(amt)||amt<1)return no(a.id,'Bid a whole number of coins.');
+  if(h&&h.by===a.id)return no(a.id,"You're already the top bidder.");
+  if(h&&amt<=h.amt)return no(a.id,'Someone beat you to it. Bid higher!');
+  if(amt>p.w)return no(a.id,'You only have '+fmt(p.w)+' coins.');
+  G.lot.bids.push({by:a.id,amt});if(G.secs)G.endAt=now()+G.secs*1000;ding(660);push()}
+};
+const startLot=(clue,what)=>{const n=(G.count||0)+1;G.count=n;G.lot={n,clue:clean(clue,80)||'Mystery item '+n,what:clean(what,80),bids:[]};G.endAt=0;G.phase='live';ding(520);push()};
+const sell=()=>{const h=last();if(!h||G.phase!=='live')return;const p=P(h.by);p.w-=h.amt;G.hist.push({n:G.lot.n,clue:G.lot.clue,by:h.by,amt:h.amt,what:''});G.phase='sold';G.endAt=0;$('what').value=G.lot.what;ding(330);setTimeout(()=>ding(330),160);push()};
+const openRoom=()=>{mode='host';room=G.room;joined=true;location.hash=room;$('what').value=G.phase==='sold'&&G.lot?G.lot.what:'';
+ if(G.phase==='live'&&G.endAt&&G.endAt<now()+8000)G.endAt=now()+10000;
+ connect(room,['a'],(t,o)=>hostGot(o),l=>{const s=pubState();s.m=rid();l.pub('s',s,true)});push();screen()};
+setInterval(()=>{if(mode==='host'&&G.phase==='live'&&G.endAt&&now()>=G.endAt)sell()},150);
+setInterval(()=>{if(mode==='host')push()},4000);
+
+// ---------- player
+const joinRoom=code=>{mode='play';room=code;joined=false;S=null;heard=0;began=now();me.room=code;saveMe();location.hash=code;
+ connect(code,['s','r'],(t,o)=>{
+  if(t==='s'){heard=now();if(!S||o.v>S.v)take(o)}
+  else if(t==='r'&&o.to===me.id){if(o.taken)return goHome(clean(o.msg,120),true);say(clean(o.msg,120))}
+ },()=>hello());screen()};
+const hello=()=>{if(mode==='play')send('a',{t:joined?'hi':'join',id:me.id,n:me.name})};
+setInterval(()=>{if(mode==='play'&&!joined)hello()},2000);
+setInterval(()=>{if(mode==='play'&&joined)hello()},7000);
+const bidNow=amt=>{if(!S||S.phase!=='live')return;amt=Math.floor(amt);const a={t:'bid',id:me.id,amt,lot:S.lot.n};
+ if(mode==='host')return hostGot(a);pend=now();pendAmt=amt;say('Bidding '+fmt(amt)+'…',1);send('a',a)};
+let sayT;const say=(m,hold)=>{if(!hold)pend=0;txt($('msg'),m);$('msg').dataset.k='1';clearTimeout(sayT);sayT=setTimeout(()=>{$('msg').dataset.k='';draw()},hold?4000:2600)};
+
+// ---------- taking in a new state
+const take=s=>{const o=S;S=s;ends=s.left?now()+s.left:0;const mine=(s.players||[]).find(p=>p.id===me.id&&!p.gone);
+ if(mode==='play'){if(mine)joined=true;else if(joined){return goHome('The host took you out of the room. You can join again.')}else return draw()}
+ const top=x=>x&&x.lot&&x.lot.bids[x.lot.bids.length-1],a=top(o),b=top(s);
+ if(o&&o.lot&&s.lot&&o.lot.n===s.lot.n){
+  if(s.lot.count>o.lot.count){$('stage').classList.remove('bump');void $('stage').offsetWidth;$('stage').classList.add('bump');
+   if(pend){pend=0;$('msg').dataset.k=''}
+   if(a&&b&&a.by===me.id&&b.by!==me.id&&navigator.vibrate)try{navigator.vibrate(120)}catch{}}
+  if(o.phase==='live'&&s.phase==='sold'&&b&&b.by===me.id)party();
+  if(!o.lot.what&&s.lot.what)party()}
+ if(!o||!o.lot||!s.lot||o.lot.n!==s.lot.n){pend=0;$('msg').dataset.k='';$('own').value=''}
+ draw()};
+
+// ---------- drawing
+const nameOf=id=>{const p=S.players.find(p=>p.id===id);return p?(p.id===me.id?'You':p.n):'Someone'};
+const steps=()=>[1,2.5,5,10].map(k=>Math.max(1,Math.round(S.start*k/100)));
+const draw=()=>{
+ if(mode==='home')return;const H=mode==='host';txt($('inv'),room);
+ const wait=!S||(!H&&!joined);
+ $('wal').hidden=wait;$('bid').hidden=true;$('host').hidden=!H;
+ if(wait){txt($('lotn'),'');txt($('clue'),now()-began>9000?'Still looking for room '+room:'Joining room '+room+'…');$('price').hidden=$('inside').hidden=true;$('fin').hidden=$('histC').hidden=true;put($('ppl'),'<li style="display:block">'+(now()-began>9000?'Check the code, and make sure the host has the game open on their screen.':'Finding everyone…')+'</li>');return}
+ const L=S.lot,ph=S.phase,b=L&&L.bids[L.bids.length-1],my=S.players.find(p=>p.id===me.id&&!p.gone),live=ph==='live',sold=ph==='sold';
+ $('wal').hidden=!my;if(my)txt($('wv'),fmt(my.w));
+ $('stage').className=(sold&&L.what?'open ':'')+($('stage').classList.contains('bump')?'bump':'');
+ txt($('lotn'),(live||sold)&&L?'Item '+L.n:'');
+ txt($('clue'),ph==='over'?"That's a wrap!":(live||sold)&&L?L.clue:S.hist.length?'Next item coming up':'Waiting for the first item');
+ $('inside').hidden=!(sold&&L.what);if(sold&&L.what)txt($('inside'),'Inside: '+L.what);
+ $('price').hidden=!(live||sold);
+ if(live||sold){txt($('who'),b?(sold?'Sold to '+nameOf(b.by).replace(/^You$/,'you')+' for':(b.by===me.id?'You have the top bid':nameOf(b.by)+' has the top bid')):'No bids yet');txt($('amt'),b?fmt(b.amt):'0');$('clock').hidden=!(live&&S.secs&&b)}
+ if(!live)txt($('going'),sold?'coins':'');
+ // bidding
+ $('bid').hidden=!(live&&my);
+ if(live&&my){const hi=b?b.amt:0,lead=b&&b.by===me.id;
+  steps().forEach((k,i)=>{const e=$('q').children[i],v=hi+k;if(+e.dataset.v!==v){e.was=+e.dataset.v;e.at=now();e.dataset.v=v}txt(e,'Bid '+fmt(v));e.disabled=lead||v>my.w});
+  $('own').disabled=$('bidF').children[1].disabled=lead;$('all').disabled=lead||my.w<=hi;
+  if(!$('msg').dataset.k)txt($('msg'),lead?"You're winning. Hold your nerve.":my.w<=hi?"That's more than you have left.":'')}
+ // host desk
+ if(H){$('hLive').hidden=!live;$('hWait').hidden=live||ph==='over';$('hReveal').hidden=!(sold&&!L.what);$('hMore').hidden=live||ph==='over';$('againB').hidden=ph!=='over';$('closeB').hidden=live;
+  $('sellB').disabled=$('unB').disabled=!b;$('unsB').disabled=!G.hist.length;$('endB').disabled=!G.hist.length;
+  put($('qlist'),G.queue.length?'<h3 style="margin:6px 0 0">Saved items</h3>'+G.queue.map((q,i)=>`<div class="row" style="align-items:center;flex-wrap:nowrap"><span style="overflow-wrap:anywhere">${esc(q.clue||'Mystery item')}</span><button class="dim" style="flex:none" data-use="${i}">Start</button><button class="link" style="flex:none" data-del="${i}">Delete</button></div>`).join(''):'')}
+ // people
+ const ps=S.players.filter(p=>!p.gone||S.hist.some(h=>h.by===p.id));
+ txt($('pplH'),`Who's here (${S.players.filter(p=>!p.gone).length})`);
+ put($('ppl'),ps.length?[...ps].sort((x,y)=>y.w-x.w||x.n.localeCompare(y.n)).map(p=>{const w=S.hist.filter(h=>h.by===p.id);
+  return `<li class="${p.on&&!p.gone?'':'off'} ${live&&b&&b.by===p.id?'lead':''}"><span class="av" style="background:${COL[p.c%COL.length]||COL[0]}">${esc([...p.n][0]||'?').toUpperCase()}</span><span class="nm">${esc(p.n)}${p.id===me.id?' (you)':''}${p.gone?' (left)':p.on?'':' (away)'}</span><span class="w">${fmt(p.w)}${H?`<button class="dim" data-p="${esc(p.id)}">Edit</button>`:''}</span><span class="it">${w.length?'Won '+w.map(h=>esc(h.what||h.clue)).join(', '):'Nothing won yet'}</span></li>`}).join(''):'<li style="display:block">Nobody yet. Send the invite.</li>');
+ $('histC').hidden=!S.hist.length;
+ put($('hist'),[...S.hist].reverse().map(h=>`<li><span>${esc(h.clue)}${h.what?' <span class="note">('+esc(h.what)+')</span>':''}<br><span class="note">${esc(nameOf(h.by))}</span></span><b>${fmt(h.amt)}</b></li>`).join(''));
+ // results
+ $('fin').hidden=ph!=='over';if(ph==='over')put($('aw'),awards().map(([t,v])=>`<p><span class="note">${t}</span><br><b style="font-size:19px">${esc(v)}</b></p>`).join(''));
+};
+const awards=()=>{const h=S.hist,by={};h.forEach(x=>{(by[x.by]??={n:0,s:0}).n++;by[x.by].s+=x.amt});const nm=i=>S.players.find(p=>p.id===i)?.n||'Someone';
+ if(!h.length)return[];const big=[...h].sort((a,b)=>b.amt-a.amt)[0],sm=[...h].sort((a,b)=>a.amt-b.amt)[0],mx=k=>Math.max(...Object.values(by).map(v=>v[k])),tie=k=>Object.keys(by).filter(i=>by[i][k]===mx(k)).map(nm).join(' and ');
+ const rich=S.players.filter(p=>!p.gone),mw=Math.max(...rich.map(p=>p.w));
+ return[['Biggest haul',tie('n')+' with '+mx('n')+(mx('n')===1?' item':' items')],['Priciest gamble',`${nm(big.by)} paid ${fmt(big.amt)} for ${big.what||big.clue}`],['Best steal',`${nm(sm.by)} paid ${fmt(sm.amt)} for ${sm.what||sm.clue}`],['Biggest spender',tie('s')+', '+fmt(mx('s'))+' coins'],...(rich.length?[['Most coins left',rich.filter(p=>p.w===mw).map(p=>p.n).join(' and ')+' with '+fmt(mw)]]:[])]};
+setInterval(()=>{if(mode==='home')return;links.forEach(l=>l.beat());net();if(!S||(!joined&&mode==='play'))return draw();
+ if(S.phase==='live'){const b=S.lot.bids[S.lot.bids.length-1];
+  if(pend&&now()-pend>4000){pend=0;say("That bid didn't get through. Tap again.")}
+  if(S.secs&&b){const f=Math.max(0,Math.min(1,(ends-now())/(S.secs*1000)));$('clock').firstChild.style.width=f*100+'%';txt($('going'),f<=0?'Sold!':f<.3?'Going twice…':f<.6?'Going once…':Math.ceil(f*S.secs)+' seconds')}
+  else txt($('going'),b?'coins':'Who wants to start?')}},200);
+const net=()=>{if(mode==='home')return;const up=links.some(l=>l.up),h=mode==='play'&&joined&&heard&&now()-heard>14000;
+ const m=!up&&now()-(net.t||now())>4000?'Reconnecting…':up&&h?"Can't hear the host. They need to keep the game open on their screen.":'';if(up)net.t=now();else net.t??=now();
+ $('warn').hidden=!m;txt($('warn'),m)};
+const party=()=>{if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;for(let i=0;i<34;i++){const e=document.createElement('i');e.className='conf';e.style.cssText=`background:${['#ffc42e','#fff','#0f7a64','#ffdcd8'][i%4]};--x:${Math.random()*340-170}px;--y:${Math.random()*300-90}px;--r:${Math.random()*900}deg`;$('stage').append(e);setTimeout(()=>e.remove(),1600)}};
+let ac;const ding=f=>{try{ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.frequency.value=f;o.type='triangle';g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.26)}catch{}};
+let wl;const awake=async()=>{try{if(mode!=='home'&&document.visibilityState==='visible'&&(!wl||wl.released))wl=await navigator.wakeLock.request('screen')}catch{}};
+const screen=()=>{$('home').hidden=mode!=='home';$('room').hidden=mode==='home';if(mode!=='home'){net.t=now();scrollTo(0,0);draw();awake()}};
+const goHome=(m,keep)=>{links.forEach(l=>l.stop());links=[];const r=room;mode='home';S=null;G=null;joined=false;me.room='';saveMe();if(!keep&&!m)history.replaceState(null,'',location.pathname);
+ $('code').value=m?r:'';$('name').value=me.name||'';$('homeErr').hidden=!m;txt($('homeErr'),m||'');$('hostF').hidden=true;$('hostOpen').hidden=false;screen()};
+const ask=(t,y)=>new Promise(r=>{txt($('cT'),t);txt($('cY'),y);const d=$('dC');d.returnValue='';d.onclose=()=>r(d.returnValue==='yes');d.showModal()});
+
+// ---------- buttons
+$('joinF').onsubmit=e=>{e.preventDefault();const c=$('code').value.toUpperCase().replace(/[^A-Z]/g,''),n=clean($('name').value,16);
+ const bad=c.length!==5?'Room codes are 5 letters.':!n?'Add your name so people know who is bidding.':'';$('homeErr').hidden=!bad;txt($('homeErr'),bad);if(bad)return;
+ const g=store.get('mga-host');me.name=n;saveMe();if(g&&g.room===c){G=g;return openRoom()}joinRoom(c)};
+$('hostOpen').onclick=()=>{$('hostF').hidden=false;$('hostOpen').hidden=true;$('hname').value=$('name').value||me.name||'';$('hostF').scrollIntoView({block:'start'})};
+$('hostF').onsubmit=e=>{e.preventDefault();const n=clean($('hname').value,16)||'Host';me.name=n;saveMe();const A='ABCDEFGHJKMNPQRSTUVWXYZ';
+ G={room:Array.from(crypto.getRandomValues(new Uint8Array(5)),b=>A[b%A.length]).join(''),start:Math.max(10,Math.min(1e6,Math.floor(+$('hstart').value)||1000)),secs:+$('hsecs').value,phase:'wait',lot:null,players:[],hist:[],queue:[],count:0,v:0};
+ if($('hplay').checked)addPlayer(me.id,n);ding(520);openRoom();invite()};
+// a price that changed under a moving thumb must not cost more: use what the button said a moment before the tap
+let held=0;$('q').addEventListener('pointerdown',e=>{const b=e.target.closest('button');held=b?(now()-(b.at||0)<350&&b.was<+b.dataset.v?b.was:+b.dataset.v):0});
+$('q').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled)bidNow(held||+b.dataset.v);held=0};
+$('bidF').onsubmit=e=>{e.preventDefault();const v=Math.floor(+$('own').value),p=S.players.find(p=>p.id===me.id),b=S.lot.bids[S.lot.bids.length-1];
+ if(!v||v<1)return say('Type how many coins to bid.');if(v>p.w)return say('You only have '+fmt(p.w)+' coins.');if(b&&v<=b.amt)return say('Bid more than '+fmt(b.amt)+'.');$('own').value='';$('own').blur();bidNow(v)};
+$('all').onclick=async()=>{const n=S.lot.n,w=S.players.find(p=>p.id===me.id).w;if(await ask('Bid all '+fmt(w)+' coins on this?','All in')&&S&&S.phase==='live'&&S.lot.n===n)bidNow(S.players.find(p=>p.id===me.id).w)};
+$('lotF').onsubmit=e=>{e.preventDefault();startLot($('lclue').value,$('lwhat').value);$('lclue').value=$('lwhat').value='';document.activeElement.blur();scrollTo({top:0,behavior:'smooth'})};
+$('saveB').onclick=()=>{const c=clean($('lclue').value,80),w=clean($('lwhat').value,80);if(!c&&!w)return $('lclue').focus();G.queue.push({clue:c,what:w});$('lclue').value=$('lwhat').value='';$('lclue').focus();push()};
+$('qlist').onclick=e=>{const d=e.target.dataset;if(d.use){const q=G.queue.splice(+d.use,1)[0];startLot(q.clue,q.what);scrollTo({top:0,behavior:'smooth'})}else if(d.del){G.queue.splice(+d.del,1);push()}};
+$('sellB').onclick=sell;
+$('unB').onclick=()=>{G.lot.bids.pop();G.endAt=G.secs&&G.lot.bids.length?now()+G.secs*1000:0;push()};
+$('skB').onclick=async()=>{const n=G.lot.n;if(await ask('Pull this item? Nobody pays.','Pull it')&&G.phase==='live'&&G.lot.n===n){G.queue.unshift({clue:G.lot.clue,what:G.lot.what});G.count--;G.phase='wait';G.lot=null;G.endAt=0;push()}};
+$('revB').onclick=()=>{const w=clean($('what').value,80);if(!w)return $('what').focus();G.lot.shown=w;G.hist[G.hist.length-1].what=w;push();scrollTo({top:0,behavior:'smooth'})};
+$('unsB').onclick=async()=>{const h=G.hist[G.hist.length-1];if(await ask(`Give ${nameOf(h.by)} back ${fmt(h.amt)} coins and return “${h.clue}”?`,'Undo the sale')){G.hist.pop();const p=P(h.by);if(p)p.w+=h.amt;G.queue.unshift({clue:h.clue,what:h.what||(G.lot&&G.lot.n===h.n?G.lot.what:'')});G.phase='wait';G.lot=null;push()}};
+$('endB').onclick=async()=>{if(await ask('End the game and show the results?','End game')){G.phase='over';G.lot=null;push();party();scrollTo({top:0,behavior:'smooth'})}};
+$('againB').onclick=async()=>{if(await ask('Clear the results and give everyone '+fmt(G.start)+' coins?','Start over')){G.players=act();G.players.forEach(p=>p.w=G.start);G.hist=[];G.count=0;G.lot=null;G.phase='wait';push()}};
+$('closeB').onclick=async()=>{if(await ask('Close the room for everyone? This clears the game.','Close room')){send('s',null,true);store.del('mga-host');setTimeout(()=>goHome(),300)}};
+$('leave').onclick=async()=>{if(mode==='host')return $('closeB').hidden?0:$('closeB').click();if(await ask('Leave the room? Your coins will be waiting if you come back.','Leave')){send('a',{t:'bye',id:me.id});setTimeout(()=>goHome(),200)}};
+let pid;$('ppl').onclick=e=>{pid=e.target.dataset.p;if(!pid||mode!=='host')return;const p=P(pid);txt($('pN'),p.n);$('pW').value=p.w;$('dP').returnValue='';$('dP').showModal()};
+$('dP').onclose=()=>{const r=$('dP').returnValue,p=G&&P(pid);if(!p)return;if(r==='save'){const w=Math.floor(+$('pW').value);if(w>=0){p.w=w;push()}}
+ else if(r==='kick'){p.gone=true;if(G.phase==='live'){G.lot.bids=G.lot.bids.filter(b=>b.by!==pid);G.endAt=G.secs&&G.lot.bids.length?now()+G.secs*1000:0}push()}};
+const url=()=>location.href.split('#')[0]+'#'+room;
+const invite=()=>{txt($('dcode'),room);txt($('lnk'),url());txt($('shB'),navigator.share?'Share the link':'Copy the link');if(!$('dInv').open)$('dInv').showModal();
+ const go=()=>{try{const q=qrcode(0,'M');q.addData(url());q.make();$('qr').innerHTML=q.createSvgTag({scalable:true,margin:0});$('qr').hidden=false}catch{$('qr').hidden=true}};
+ if(window.qrcode)go();else{$('qr').hidden=true;const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js';s.onload=go;document.head.append(s)}};
+$('inv').onclick=invite;document.querySelector('[data-x]').onclick=()=>$('dInv').close();
+const copy=async(t,b)=>{const o=b.textContent;try{await navigator.clipboard.writeText(t);b.textContent='Copied'}catch{b.textContent="Couldn't copy"}setTimeout(()=>b.textContent=o,1600)};
+$('shB').onclick=()=>{if(navigator.share)navigator.share({title:'Mystery gift auction',text:'Join the auction, room '+room,url:url()}).catch(()=>{});else copy(url(),$('shB'))};
+$('copyB').onclick=()=>copy('Mystery gift auction results\n\n'+awards().map(a=>a.join(': ')).join('\n')+'\n\n'+S.hist.map(h=>`${h.what?h.clue+' ('+h.what+')':h.clue}: ${S.players.find(p=>p.id===h.by)?.n||'Someone'}, ${fmt(h.amt)}`).join('\n'),$('copyB'));
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;awake();links.forEach(l=>{if(!l.up||now()-l.last>6000)l.kick()})});
+addEventListener('online',()=>links.forEach(l=>l.up||l.kick()));
+
+// ---------- start
+const hash=()=>{const c=location.hash.slice(1).toUpperCase();return /^[A-Z]{5}$/.test(c)?c:''};
+const boot=()=>{const c=hash(),g=store.get('mga-host');$('name').value=me.name||'';$('code').value=c;
+ if(g&&g.room&&(!c||c===g.room)){G=g;return openRoom()}
+ if(c&&me.room===c&&me.name)return joinRoom(c);screen()};
+addEventListener('hashchange',()=>{const c=hash();if(c&&c!==room&&mode!=='host')boot()});
+boot();
+}
+</script>
+</body>
+</html>
