@@ -79,7 +79,9 @@ main{max-width:1000px;margin:auto;padding:max(14px,env(safe-area-inset-top)) max
   <label class="ck"><input type="checkbox" id="hplay" checked>I'm bidding too</label>
   <div class="row"><label>Coins each<input id="hstart" type="number" inputmode="numeric" min="10" max="1000000" value="1000"></label>
   <label>Countdown<select id="hsecs"><option value="10">10 seconds</option><option value="15" selected>15 seconds</option><option value="20">20 seconds</option><option value="30">30 seconds</option><option value="0">I'll call it</option></select></label></div>
-  <p class="note">The countdown restarts with every bid. When it runs out, the item sells.</p>
+  <p class="note">Bids go up by at least 25 for every 1,000 coins. The countdown restarts with every bid. When it runs out, the item sells.</p>
+  <label>Countdown sound<select id="hsnd"><option value="0" selected>This device only</option><option value="1">Every phone</option></select></label>
+  <p class="note">This device alone sounds cleanest, especially on a speaker.</p>
   <button>Open the room</button>
  </form>
 </section>
@@ -103,34 +105,60 @@ main{max-width:1000px;margin:auto;padding:max(14px,env(safe-area-inset-top)) max
 #price{background:var(--deep);border-radius:18px;padding:14px;margin-top:12px}
 #price b{font:400 48px/1 Shrikhand,Georgia,serif;display:block;font-variant-numeric:tabular-nums}
 #price p{font-weight:600;overflow-wrap:anywhere}
-#clock{height:12px;border-radius:9px;background:#5d0615;margin-top:12px;overflow:hidden}#clock i{display:block;height:100%;background:var(--gold);width:100%}
-#going{font-weight:800;margin-top:6px;min-height:24px}
+#going{font-weight:800;margin-top:6px;min-height:28px;font-size:20px}
+#mute{padding:0;width:44px;flex:none;display:grid;place-items:center;letter-spacing:0;margin-right:auto}#mute svg{width:24px;height:24px}
+#gw{position:relative;--d:158px;max-width:250px;margin:auto}
+#stage #gw .gift{max-width:none}
+@media(min-width:820px){#gw{--d:250px;max-width:390px}}
+/* the big countdown, sitting on the gift */
+#big{position:absolute;left:50%;top:56%;width:var(--d);height:var(--d);margin:calc(var(--d)/-2) 0 0 calc(var(--d)/-2);border-radius:50%;display:grid;place-items:center;--c:var(--gold);background:conic-gradient(var(--c) calc(var(--f,1)*1turn),#5d0615 0);box-shadow:0 6px 0 #5d061588}
+#big::before{content:'';position:absolute;inset:11px;border-radius:50%;background:#fff}
+#big b{position:relative;font:400 calc(var(--d)*.6)/1 Shrikhand,Georgia,serif;color:var(--ink);font-variant-numeric:tabular-nums;padding-right:.04em}
+#big.warm{--c:#ff8a1f}#big.hot::before{background:var(--gold)}#big.hot{--c:#fff}
+#big.hot b{color:var(--red);font-size:calc(var(--d)*.72)}
+#big.t b{animation:tick .3s ease-out}#big.warm.t{animation:thump .35s ease-out}#big.hot.t{animation:quake .45s}
+@keyframes tick{0%{transform:scale(1.35)}}
+@keyframes thump{0%{transform:scale(1.1)}}
+@keyframes quake{0%{transform:scale(1.22)}20%{transform:scale(1.1) rotate(-7deg)}40%{transform:rotate(6deg)}60%{transform:rotate(-4deg)}80%{transform:rotate(2deg)}}
+#edge{position:fixed;inset:0;pointer-events:none;z-index:5;opacity:0;box-shadow:inset 0 0 34px 10px var(--gold)}
+#edge.t{animation:edge .8s ease-out}
+@keyframes edge{0%{opacity:.95}}
+#stamp{position:absolute;left:50%;top:54%;transform:translate(-50%,-50%) rotate(-12deg);font:400 58px/1 Shrikhand,Georgia,serif;background:#fff;color:var(--red);border:6px solid var(--red);outline:5px solid #fff;border-radius:12px;padding:6px 18px 10px;animation:slam .45s cubic-bezier(.2,1.5,.5,1)}
+@keyframes slam{0%{transform:translate(-50%,-50%) rotate(14deg) scale(3.2);opacity:0}60%{opacity:1}}
+#amt.hit{animation:hit .4s cubic-bezier(.2,1.6,.5,1)}
+@keyframes hit{0%{transform:scale(1.5);color:var(--gold)}}
+.fl{position:absolute;left:76%;bottom:96px;z-index:3;pointer-events:none;background:var(--gold);color:var(--ink);font-weight:800;font-size:20px;border-radius:99px;padding:4px 16px;white-space:nowrap;animation:rise 1.3s ease-out forwards}
+@keyframes rise{0%{transform:translate(-50%,30px) scale(.4);opacity:0}18%{transform:translate(-50%,0) scale(1.1);opacity:1}65%{opacity:1}100%{transform:translate(-50%,-150px);opacity:0}}
+.wal b.hit{animation:hit .5s}
+#bid.out{animation:shake .5s}
+@keyframes shake{20%{transform:translateX(-9px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
 .conf{position:absolute;top:80px;left:50%;width:9px;height:14px;pointer-events:none;animation:fly 1.5s ease-out forwards}
 @keyframes fly{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
 </style>
 <section id="room" hidden>
- <div class="bar"><button id="inv" class="dim" aria-label="Invite people">ABCDE</button><div class="wal" id="wal"><b id="wv">0</b><span>your coins</span></div></div>
+ <div class="bar"><button id="inv" class="dim" aria-label="Invite people">ABCDE</button><button id="mute" class="dark"></button><div class="wal" id="wal"><b id="wv">0</b><span>your coins</span></div></div>
  <p id="warn" role="status" hidden></p>
  <div class="cols">
  <div class="stack">
   <div id="stage">
    <p id="lotn"></p>
    <h2 id="clue"></h2>
-   <svg class="gift" viewBox="0 0 320 210" aria-hidden="true"><use href="#gift"/><use href="#lid" class="lid"/></svg>
+   <div id="gw"><svg class="gift" viewBox="0 0 320 210" aria-hidden="true"><use href="#gift"/><use href="#lid" class="lid"/></svg>
+    <div id="big" aria-hidden="true" hidden><b></b></div><div id="stamp" aria-hidden="true" hidden>Sold!</div></div>
    <div id="inside" hidden></div>
-   <div id="price" hidden><p id="who"></p><b id="amt"></b><div id="clock"><i></i></div><p id="going" aria-live="polite"></p></div>
+   <div id="price" hidden><p id="who"></p><b id="amt"></b><p id="going" aria-live="polite"></p></div>
   </div>
 
   <style>
   #q{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   #q button{font-size:20px;min-height:60px}
-  #bidF{display:flex;gap:10px}#bidF input{flex:1}#bidF button{flex:none}
+  #bidF{display:grid}
   #msg{font-weight:800;text-align:center;min-height:24px}
   </style>
   <div id="bid" class="stack" hidden>
    <p id="msg" role="status"></p>
    <div id="q"><button data-q="0"></button><button data-q="1"></button><button data-q="2"></button><button data-q="3"></button></div>
-   <form id="bidF"><input id="own" type="number" inputmode="numeric" min="1" placeholder="Your own amount" aria-label="Your own amount"><button class="dim">Bid</button><button type="button" id="all" class="dark">All in</button></form>
+   <form id="bidF"><button type="button" id="all" class="dark">All in</button></form>
   </div>
 
   <div id="host" class="card stack" hidden>
@@ -174,6 +202,7 @@ main{max-width:1000px;margin:auto;padding:max(14px,env(safe-area-inset-top)) max
  </div>
 </section>
 </main>
+<div id="edge" aria-hidden="true"></div>
 
 <style>
 dialog{border:0;border-radius:20px;padding:22px;width:min(400px,calc(100vw - 32px));color:var(--ink);text-align:center}
@@ -243,11 +272,11 @@ let mode='home',room='',joined=false,heard=0,began=0,ends=0,pend=0,pendAmt=0;
 
 // ---------- host: the one true copy of the game
 const P=id=>G.players.find(p=>p.id===id), last=()=>G.lot&&G.lot.bids[G.lot.bids.length-1], act=()=>G.players.filter(p=>!p.gone);
-const lastSeen={};
+const lastSeen={}, raise=start=>Math.max(1,Math.round(start*.025));
 const pubState=()=>({v:G.v,start:G.start,secs:G.secs,phase:G.phase,hostId:me.id,
  lot:G.lot&&{n:G.lot.n,clue:G.lot.clue,count:G.lot.bids.length,bids:G.lot.bids.slice(-4),what:G.lot.shown||''},
  left:G.phase==='live'&&G.endAt?Math.max(0,G.endAt-now()):0,
- players:G.players.map(p=>({id:p.id,n:p.n,w:p.w,c:p.c,gone:p.gone?1:0,on:p.id===me.id||now()-(lastSeen[p.id]||0)<24000?1:0})),hist:G.hist});
+ players:G.players.map(p=>({id:p.id,n:p.n,w:p.w,c:p.c,gone:p.gone?1:0,on:p.id===me.id||now()-(lastSeen[p.id]||0)<24000?1:0})),hist:G.hist,snd:G.snd?1:0});
 const push=()=>{G.v=Math.max((G.v||0)+1,now());store.set('mga-host',G);const s=pubState();send('s',s,true);take(s)};
 const no=(id,msg)=>{if(id===me.id)say(msg);else send('r',{to:id,msg})};
 const addPlayer=(id,n)=>{G.players.push({id,n,w:G.start,c:G.players.length%COL.length})};
@@ -268,11 +297,12 @@ const hostGot=a=>{
   if(!Number.isInteger(amt)||amt<1)return no(a.id,'Bid a whole number of coins.');
   if(h&&h.by===a.id)return no(a.id,"You're already the top bidder.");
   if(h&&amt<=h.amt)return no(a.id,'Someone beat you to it. Bid higher!');
+  const min=raise(G.start);if(amt!==p.w&&amt<(h?h.amt:0)+min)return no(a.id,'Raise by at least '+fmt(min)+'.');
   if(amt>p.w)return no(a.id,'You only have '+fmt(p.w)+' coins.');
-  G.lot.bids.push({by:a.id,amt});if(G.secs)G.endAt=now()+G.secs*1000;ding(660);push()}
+  G.lot.bids.push({by:a.id,amt});if(G.secs)G.endAt=now()+G.secs*1000;push()}
 };
-const startLot=(clue,what)=>{const n=(G.count||0)+1;G.count=n;G.lot={n,clue:clean(clue,80)||'Mystery item '+n,what:clean(what,80),bids:[]};G.endAt=0;G.phase='live';ding(520);push()};
-const sell=()=>{const h=last();if(!h||G.phase!=='live')return;const p=P(h.by);p.w-=h.amt;G.hist.push({n:G.lot.n,clue:G.lot.clue,by:h.by,amt:h.amt,what:''});G.phase='sold';G.endAt=0;$('what').value=G.lot.what;ding(330);setTimeout(()=>ding(330),160);push()};
+const startLot=(clue,what)=>{const n=(G.count||0)+1;G.count=n;G.lot={n,clue:clean(clue,80)||'Mystery item '+n,what:clean(what,80),bids:[]};G.endAt=0;G.phase='live';push()};
+const sell=()=>{const h=last();if(!h||G.phase!=='live')return;const p=P(h.by);p.w-=h.amt;G.hist.push({n:G.lot.n,clue:G.lot.clue,by:h.by,amt:h.amt,what:''});G.phase='sold';G.endAt=0;$('what').value=G.lot.what;push()};
 const openRoom=()=>{mode='host';room=G.room;joined=true;location.hash=room;$('what').value=G.phase==='sold'&&G.lot?G.lot.what:'';
  if(G.phase==='live'&&G.endAt&&G.endAt<now()+8000)G.endAt=now()+10000;
  connect(room,['a'],(t,o)=>hostGot(o),l=>{const s=pubState();s.m=rid();l.pub('s',s,true)});push();screen()};
@@ -295,24 +325,28 @@ let sayT;const say=(m,hold)=>{if(!hold)pend=0;txt($('msg'),m);$('msg').dataset.k
 // ---------- taking in a new state
 const take=s=>{const o=S;S=s;ends=s.left?now()+s.left:0;const mine=(s.players||[]).find(p=>p.id===me.id&&!p.gone);
  if(mode==='play'){if(mine)joined=true;else if(joined){return goHome('The host took you out of the room. You can join again.')}else return draw()}
- const top=x=>x&&x.lot&&x.lot.bids[x.lot.bids.length-1],a=top(o),b=top(s);
+ const top=x=>x&&x.lot&&x.lot.bids[x.lot.bids.length-1],a=top(o),b=top(s),rs=mode==='host'||s.snd;
+ if(o&&s.phase==='live'&&s.lot&&(o.phase!=='live'||!o.lot||o.lot.n!==s.lot.n)&&rs)snd.start();
  if(o&&o.lot&&s.lot&&o.lot.n===s.lot.n){
   if(s.lot.count>o.lot.count){$('stage').classList.remove('bump');void $('stage').offsetWidth;$('stage').classList.add('bump');
    if(pend){pend=0;$('msg').dataset.k=''}
-   if(a&&b&&a.by===me.id&&b.by!==me.id&&navigator.vibrate)try{navigator.vibrate(120)}catch{}}
-  if(o.phase==='live'&&s.phase==='sold'&&b&&b.by===me.id)party();
-  if(!o.lot.what&&s.lot.what)party()}
- if(!o||!o.lot||!s.lot||o.lot.n!==s.lot.n){pend=0;$('msg').dataset.k='';$('own').value=''}
+   replay($('amt'),'hit');if(b)floater((b.by===me.id?'You':(s.players.find(p=>p.id===b.by)||{n:'Someone'}).n)+' +'+fmt(b.amt-(a?a.amt:0)));
+   if(rs)snd.bid(s.lot.count);
+   if(s.lot.count===6||s.lot.count===12)floater(s.lot.count===6?'Bidding war!':'Nobody is backing down!',450);
+   if(a&&b&&a.by===me.id&&b.by!==me.id){snd.outbid();replay($('bid'),'out');say("You've been outbid!");if(navigator.vibrate)try{navigator.vibrate(120)}catch{}}}
+  if(o.phase==='live'&&s.phase==='sold'){if(rs)snd.sold();if(b&&b.by===me.id){party();snd.win()}}
+  if(!o.lot.what&&s.lot.what){party();if(rs)snd.win()}}
+ if(!o||!o.lot||!s.lot||o.lot.n!==s.lot.n){pend=0;$('msg').dataset.k=''}
  draw()};
 
 // ---------- drawing
 const nameOf=id=>{const p=S.players.find(p=>p.id===id);return p?(p.id===me.id?'You':p.n):'Someone'};
-const steps=()=>[1,2.5,5,10].map(k=>Math.max(1,Math.round(S.start*k/100)));
+const steps=()=>[2.5,5,10,25].map(k=>Math.max(1,Math.round(S.start*k/100)));
 const draw=()=>{
  if(mode==='home')return;const H=mode==='host';txt($('inv'),room);
  const wait=!S||(!H&&!joined);
  $('wal').hidden=wait;$('bid').hidden=true;$('host').hidden=!H;
- if(wait){txt($('lotn'),'');txt($('clue'),now()-began>9000?'Still looking for room '+room:'Joining room '+room+'…');$('price').hidden=$('inside').hidden=true;$('fin').hidden=$('histC').hidden=true;put($('ppl'),'<li style="display:block">'+(now()-began>9000?'Check the code, and make sure the host has the game open on their screen.':'Finding everyone…')+'</li>');return}
+ if(wait){txt($('lotn'),'');txt($('clue'),now()-began>9000?'Still looking for room '+room:'Joining room '+room+'…');$('price').hidden=$('inside').hidden=$('big').hidden=$('stamp').hidden=true;$('fin').hidden=$('histC').hidden=true;put($('ppl'),'<li style="display:block">'+(now()-began>9000?'Check the code, and make sure the host has the game open on their screen.':'Finding everyone…')+'</li>');return}
  const L=S.lot,ph=S.phase,b=L&&L.bids[L.bids.length-1],my=S.players.find(p=>p.id===me.id&&!p.gone),live=ph==='live',sold=ph==='sold';
  $('wal').hidden=!my;if(my)txt($('wv'),fmt(my.w));
  $('stage').className=(sold&&L.what?'open ':'')+($('stage').classList.contains('bump')?'bump':'');
@@ -320,14 +354,15 @@ const draw=()=>{
  txt($('clue'),ph==='over'?"That's a wrap!":(live||sold)&&L?L.clue:S.hist.length?'Next item coming up':'Waiting for the first item');
  $('inside').hidden=!(sold&&L.what);if(sold&&L.what)txt($('inside'),'Inside: '+L.what);
  $('price').hidden=!(live||sold);
- if(live||sold){txt($('who'),b?(sold?'Sold to '+nameOf(b.by).replace(/^You$/,'you')+' for':(b.by===me.id?'You have the top bid':nameOf(b.by)+' has the top bid')):'No bids yet');txt($('amt'),b?fmt(b.amt):'0');$('clock').hidden=!(live&&S.secs&&b)}
+ if(live||sold){txt($('who'),b?(sold?'Sold to '+nameOf(b.by).replace(/^You$/,'you')+' for':(b.by===me.id?'You have the top bid':nameOf(b.by)+' has the top bid')):'No bids yet');txt($('amt'),b?fmt(b.amt):'0')}
+ $('big').hidden=!(live&&S.secs&&b);$('stamp').hidden=!(sold&&!L.what);
  if(!live)txt($('going'),sold?'coins':'');
  // bidding
  $('bid').hidden=!(live&&my);
  if(live&&my){const hi=b?b.amt:0,lead=b&&b.by===me.id;
   steps().forEach((k,i)=>{const e=$('q').children[i],v=hi+k;if(+e.dataset.v!==v){e.was=+e.dataset.v;e.at=now();e.dataset.v=v}txt(e,'Bid '+fmt(v));e.disabled=lead||v>my.w});
-  $('own').disabled=$('bidF').children[1].disabled=lead;$('all').disabled=lead||my.w<=hi;
-  if(!$('msg').dataset.k)txt($('msg'),lead?"You're winning. Hold your nerve.":my.w<=hi?"That's more than you have left.":'')}
+  $('all').disabled=lead||my.w<=hi;
+  nudge()}
  // host desk
  if(H){$('hLive').hidden=!live;$('hWait').hidden=live||ph==='over';$('hReveal').hidden=!(sold&&!L.what);$('hMore').hidden=live||ph==='over';$('againB').hidden=ph!=='over';$('closeB').hidden=live;
   $('sellB').disabled=$('unB').disabled=!b;$('unsB').disabled=!G.hist.length;$('endB').disabled=!G.hist.length;
@@ -342,20 +377,53 @@ const draw=()=>{
  // results
  $('fin').hidden=ph!=='over';if(ph==='over')put($('aw'),awards().map(([t,v])=>`<p><span class="note">${t}</span><br><b style="font-size:19px">${esc(v)}</b></p>`).join(''));
 };
+const nudge=()=>{const b=S.lot.bids[S.lot.bids.length-1],my=S.players.find(p=>p.id===me.id&&!p.gone);if(!my||$('msg').dataset.k)return;const hi=b?b.amt:0;
+ txt($('msg'),b&&b.by===me.id?"You're winning. Hold your nerve.":my.w<=hi?"That's more than you have left.":my.w<hi+raise(S.start)?'All in is your only move. Go for it!':b&&S.secs&&sec<=S.secs*.6?nameOf(b.by)+' is about to win this. Bid now!':!b?"It's pretend money. Go wild!":'')};
 const awards=()=>{const h=S.hist,by={};h.forEach(x=>{(by[x.by]??={n:0,s:0}).n++;by[x.by].s+=x.amt});const nm=i=>S.players.find(p=>p.id===i)?.n||'Someone';
  if(!h.length)return[];const big=[...h].sort((a,b)=>b.amt-a.amt)[0],sm=[...h].sort((a,b)=>a.amt-b.amt)[0],mx=k=>Math.max(...Object.values(by).map(v=>v[k])),tie=k=>Object.keys(by).filter(i=>by[i][k]===mx(k)).map(nm).join(' and ');
  const rich=S.players.filter(p=>!p.gone),mw=Math.max(...rich.map(p=>p.w));
- return[['Biggest haul',tie('n')+' with '+mx('n')+(mx('n')===1?' item':' items')],['Priciest gamble',`${nm(big.by)} paid ${fmt(big.amt)} for ${big.what||big.clue}`],['Best steal',`${nm(sm.by)} paid ${fmt(sm.amt)} for ${sm.what||sm.clue}`],['Biggest spender',tie('s')+', '+fmt(mx('s'))+' coins'],...(rich.length?[['Most coins left',rich.filter(p=>p.w===mw).map(p=>p.n).join(' and ')+' with '+fmt(mw)]]:[])]};
+ return[['Biggest haul',tie('n')+' with '+mx('n')+(mx('n')===1?' item':' items')],['Priciest gamble',`${nm(big.by)} paid ${fmt(big.amt)} for ${big.what||big.clue}`],['Best steal',`${nm(sm.by)} paid ${fmt(sm.amt)} for ${sm.what||sm.clue}`],['Biggest spender',tie('s')+', '+fmt(mx('s'))+' coins'],...(rich.length?[['Tightest wallet',rich.filter(p=>p.w===mw).map(p=>p.n).join(' and ')+' never spent '+fmt(mw)+' pretend coins']]:[])]};
 setInterval(()=>{if(mode==='home')return;links.forEach(l=>l.beat());net();if(!S||(!joined&&mode==='play'))return draw();
  if(S.phase==='live'){const b=S.lot.bids[S.lot.bids.length-1];
   if(pend&&now()-pend>4000){pend=0;say("That bid didn't get through. Tap again.")}
-  if(S.secs&&b){const f=Math.max(0,Math.min(1,(ends-now())/(S.secs*1000)));$('clock').firstChild.style.width=f*100+'%';txt($('going'),f<=0?'Sold!':f<.3?'Going twice…':f<.6?'Going once…':Math.ceil(f*S.secs)+' seconds')}
-  else txt($('going'),b?'coins':'Who wants to start?')}},200);
+  if(!(S.secs&&b))txt($('going'),b?'coins':'Who wants to start?')}},200);
+// the big clock. Digits, flashes and ticks all come from the same beat, so they land together
+let sec=99,half=0,ck='';
+setInterval(()=>{if(mode==='home'||!S||S.phase!=='live'||!S.secs||!S.lot||!S.lot.count||$('big').hidden){ck='';return}
+ const ms=Math.max(0,Math.min(S.secs*1000,ends-now())),h=Math.ceil(ms/500),k=S.lot.n+':'+S.lot.count,big=$('big'),fresh=k!==ck||h>half+2;
+ big.style.setProperty('--f',ms/(S.secs*1000));
+ if(!fresh&&h>=half)return;
+ half=h;ck=k;const n=Math.ceil(h/2),step=n!==sec||fresh;sec=n;
+ if(step){txt(big.firstChild,String(n));big.classList.toggle('warm',n<=5&&n>3);big.classList.toggle('hot',n<=3);
+  txt($('going'),n<=S.secs*.3?'Going twice…':n<=S.secs*.6?'Going once…':'Any more bids?');nudge();
+  if(!fresh&&n){replay(big,'t');if(n<=5)replay($('edge'),'t')}}
+ if(!fresh&&n&&(mode==='host'||S.snd)&&(step||n<=5))snd.tick(n,step)},40);
 const net=()=>{if(mode==='home')return;const up=links.some(l=>l.up),h=mode==='play'&&joined&&heard&&now()-heard>14000;
  const m=!up&&now()-(net.t||now())>4000?'Reconnecting…':up&&h?"Can't hear the host. They need to keep the game open on their screen.":'';if(up)net.t=now();else net.t??=now();
  $('warn').hidden=!m;txt($('warn'),m)};
-const party=()=>{if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;for(let i=0;i<34;i++){const e=document.createElement('i');e.className='conf';e.style.cssText=`background:${['#ffc42e','#fff','#0f7a64','#ffdcd8'][i%4]};--x:${Math.random()*340-170}px;--y:${Math.random()*300-90}px;--r:${Math.random()*900}deg`;$('stage').append(e);setTimeout(()=>e.remove(),1600)}};
-let ac;const ding=f=>{try{ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.frequency.value=f;o.type='triangle';g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.26)}catch{}};
+const party=()=>{if(calm())return;for(let i=0;i<34;i++){const e=document.createElement('i');e.className='conf';e.style.cssText=`background:${['#ffc42e','#fff','#0f7a64','#ffdcd8'][i%4]};--x:${Math.random()*340-170}px;--y:${Math.random()*300-90}px;--r:${Math.random()*900}deg`;$('stage').append(e);setTimeout(()=>e.remove(),1600)}};
+const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+const replay=(e,c)=>{e.classList.remove(c);void e.offsetWidth;e.classList.add(c)};
+const floater=(t,wait)=>{if(calm())return;setTimeout(()=>{const e=document.createElement('span');e.className='fl';e.textContent=t;e.setAttribute('aria-hidden','true');$('stage').append(e);setTimeout(()=>e.remove(),1300)},wait||0)};
+// phones only allow sound after a tap, so every tap makes sure it is switched on
+let ac,out;const unlock=()=>{try{if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();out=ac.createDynamicsCompressor();out.connect(ac.destination)}
+ if(navigator.audioSession)navigator.audioSession.type=mode==='host'&&!me.mute?'playback':'ambient';if(ac.state!=='running')ac.resume().catch(()=>{})}catch{}};
+['pointerup','click','keydown'].forEach(t=>addEventListener(t,unlock,{capture:true,passive:true}));
+const tone=(f,at,len,type,vol,f2)=>{if(me.mute||!ac||ac.state!=='running')return;try{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at;o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+len);
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.006);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g).connect(out);o.start(t);o.stop(t+len+.02)}catch{}};
+const snd={
+ start(){[392,523,659].forEach((f,i)=>tone(f,i*.09,.25,'triangle',.35))},
+ bid(n){const f=520*Math.pow(1.06,Math.min(n,14));tone(f,0,.12,'square',.13);tone(f*1.5,.07,.22,'square',.13)},
+ // calm clock, then a heartbeat from 5, then an alarm from 3
+ tick(n,full){if(n>5)return tone(n%2?1150:900,0,.06,'triangle',.4);
+  if(n>3){if(full)tone(1250,0,.07,'triangle',.5);return tone(full?95:80,0,.2,'sine',.9,45)}
+  tone(full?[0,1320,1100,930][n]:700,0,full?.17:.08,'square',full?.32:.16);tone(95,0,.2,'sine',.9,45)},
+ outbid(){tone(440,0,.18,'sawtooth',.22,330);tone(311,.17,.35,'sawtooth',.22,196)},
+ sold(){[0,.17].forEach(t=>{tone(260,t,.13,'square',.4,70);tone(120,t,.22,'sine',.95,48)})},
+ win(){[523,659,784,1047].forEach((f,i)=>tone(f,.4+i*.1,i===3?.6:.2,'triangle',.4))},
+ };
+const muteUI=()=>{const m=me.mute;$('mute').setAttribute('aria-label',m?'Turn sound on':'Turn sound off');$('mute').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z" fill="currentColor"/>'+(m?'<path d="M16 9.5l5 5M21 9.5l-5 5"/>':'<path d="M15.5 9a4.2 4.2 0 010 6M18.3 6.3a8 8 0 010 11.4"/>')+'</svg>'};
+$('mute').onclick=()=>{me.mute=me.mute?0:1;saveMe();muteUI();unlock();if(!me.mute)snd.start()};muteUI();
 let wl;const awake=async()=>{try{if(mode!=='home'&&document.visibilityState==='visible'&&(!wl||wl.released))wl=await navigator.wakeLock.request('screen')}catch{}};
 const screen=()=>{$('home').hidden=mode!=='home';$('room').hidden=mode==='home';if(mode!=='home'){net.t=now();scrollTo(0,0);draw();awake()}};
 const goHome=(m,keep)=>{links.forEach(l=>l.stop());links=[];const r=room;mode='home';S=null;G=null;joined=false;me.room='';saveMe();if(!keep&&!m)history.replaceState(null,'',location.pathname);
@@ -368,13 +436,12 @@ $('joinF').onsubmit=e=>{e.preventDefault();const c=$('code').value.toUpperCase()
  const g=store.get('mga-host');me.name=n;saveMe();if(g&&g.room===c){G=g;return openRoom()}joinRoom(c)};
 $('hostOpen').onclick=()=>{$('hostF').hidden=false;$('hostOpen').hidden=true;$('hname').value=$('name').value||me.name||'';$('hostF').scrollIntoView({block:'start'})};
 $('hostF').onsubmit=e=>{e.preventDefault();const n=clean($('hname').value,16)||'Host';me.name=n;saveMe();const A='ABCDEFGHJKMNPQRSTUVWXYZ';
- G={room:Array.from(crypto.getRandomValues(new Uint8Array(5)),b=>A[b%A.length]).join(''),start:Math.max(10,Math.min(1e6,Math.floor(+$('hstart').value)||1000)),secs:+$('hsecs').value,phase:'wait',lot:null,players:[],hist:[],queue:[],count:0,v:0};
- if($('hplay').checked)addPlayer(me.id,n);ding(520);openRoom();invite()};
+ G={room:Array.from(crypto.getRandomValues(new Uint8Array(5)),b=>A[b%A.length]).join(''),start:Math.max(10,Math.min(1e6,Math.floor(+$('hstart').value)||1000)),secs:+$('hsecs').value,snd:+$('hsnd').value,phase:'wait',lot:null,players:[],hist:[],queue:[],count:0,v:0};
+ if($('hplay').checked)addPlayer(me.id,n);unlock();openRoom();invite()};
 // a price that changed under a moving thumb must not cost more: use what the button said a moment before the tap
 let held=0;$('q').addEventListener('pointerdown',e=>{const b=e.target.closest('button');held=b?(now()-(b.at||0)<350&&b.was<+b.dataset.v?b.was:+b.dataset.v):0});
 $('q').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled)bidNow(held||+b.dataset.v);held=0};
-$('bidF').onsubmit=e=>{e.preventDefault();const v=Math.floor(+$('own').value),p=S.players.find(p=>p.id===me.id),b=S.lot.bids[S.lot.bids.length-1];
- if(!v||v<1)return say('Type how many coins to bid.');if(v>p.w)return say('You only have '+fmt(p.w)+' coins.');if(b&&v<=b.amt)return say('Bid more than '+fmt(b.amt)+'.');$('own').value='';$('own').blur();bidNow(v)};
+$('bidF').onsubmit=e=>e.preventDefault();
 $('all').onclick=async()=>{const n=S.lot.n,w=S.players.find(p=>p.id===me.id).w;if(await ask('Bid all '+fmt(w)+' coins on this?','All in')&&S&&S.phase==='live'&&S.lot.n===n)bidNow(S.players.find(p=>p.id===me.id).w)};
 $('lotF').onsubmit=e=>{e.preventDefault();startLot($('lclue').value,$('lwhat').value);$('lclue').value=$('lwhat').value='';document.activeElement.blur();scrollTo({top:0,behavior:'smooth'})};
 $('saveB').onclick=()=>{const c=clean($('lclue').value,80),w=clean($('lwhat').value,80);if(!c&&!w)return $('lclue').focus();G.queue.push({clue:c,what:w});$('lclue').value=$('lwhat').value='';$('lclue').focus();push()};
